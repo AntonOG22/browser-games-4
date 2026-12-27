@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>SuperTuxKart 0.8.1</title>
+  <link rel="icon" href="favicon.ico">
+  <style>
+    html, body { width: 100%; height: 100vh; height: 100dvh; margin: 0; overflow: hidden; background: #111; color: #eee; font: 14px sans-serif; }
+    #status { position: fixed; z-index: 1; top: 0; left: 0; padding: 8px 12px; background: rgba(0, 0, 0, .65); }
+    #status:empty { display: none; }
+    #canvas { position: fixed; inset: 0; display: block; width: 100vw; height: 100vh; height: 100dvh; outline: none; }
+  </style>
+</head>
+<body>
+  <div id="status">Loading game and assets…</div>
+  <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+  <script>
+    (function() {
+      var prototype = window.WebGLRenderingContext &&
+        window.WebGLRenderingContext.prototype;
+      if (!prototype)
+        return;
+
+      var compileShader = prototype.compileShader;
+      prototype.compileShader = function(shader) {
+        compileShader.call(this, shader);
+        if (!this.getShaderParameter(shader, this.COMPILE_STATUS)) {
+          console.error("WebGL shader compilation failed:",
+            this.getShaderInfoLog(shader), this.getShaderSource(shader));
+        }
+      };
+
+      var linkProgram = prototype.linkProgram;
+      prototype.linkProgram = function(program) {
+        linkProgram.call(this, program);
+        if (!this.getProgramParameter(program, this.LINK_STATUS)) {
+          console.error("WebGL shader program linking failed:",
+            this.getProgramInfoLog(program));
+        }
+      };
+    })();
+
+    var statusElement = document.getElementById("status");
+    var canvas = document.getElementById("canvas");
+    var focusCanvasForGamepad = function() {
+      var getGamepads = navigator.getGamepads || navigator.webkitGetGamepads;
+      if (getGamepads && Array.prototype.some.call(
+          getGamepads.call(navigator), function(gamepad) {
+            return gamepad && gamepad.connected !== false;
+          })) {
+        canvas.focus();
+      }
+    };
+    window.addEventListener("gamepadconnected", function(event) {
+      if (event.gamepad && event.gamepad.connected !== false)
+        canvas.focus();
+    });
+    var Module = {
+      canvas: canvas,
+      locateFile: function(path, prefix) {
+        return prefix + path + "?v=1c2355a-20261206065110";
+      },
+      setStatus: function(message) { statusElement.textContent = message; },
+      print: function(text) { console.log(text); },
+      printErr: function(text) { console.error(text); }
+    };
+    Module.preRun = Module.preRun || [];
+    Module.preRun.push(focusCanvasForGamepad);
+  </script>
+  <script async type="text/javascript" src="supertuxkart.js?v=1c2355a-20261206065110"></script>
+</body>
+</html>
+
+
