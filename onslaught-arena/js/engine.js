@@ -54,9 +54,6 @@ horde.Engine = function horde_Engine () {
 		Clay.readyFunctions.push( fn );
 	};
 	( function() {
-  	var clay = document.createElement("script");
-	  clay.src = ( "https:" == document.location.protocol ? "https://" : "http://" ) + "clay.io/api/api-src.js";
-	  var tag = document.getElementsByTagName("script")[0]; tag.parentNode.insertBefore(clay, tag);
 	} )();
 
 	this.clayLeaderboard = { show: function() { console.log( "Clay.io leaderboard not ready yet!" ) } };
