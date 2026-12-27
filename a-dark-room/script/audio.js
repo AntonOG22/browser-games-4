@@ -204,7 +204,7 @@ var AudioEngine = {
     },
     loadAudioFile: function (src) {
         if (src.indexOf('http') === -1) {
-            var path = window.location.protocol + '//' + window.location.hostname + (window.location.port ?(':' + window.location.port) : '') + window.location.pathname;
+            var path = document.baseURI.replace(/[^/]*$/, '');
             if(path.endsWith('index.html')){
                 path = path.slice(0, - 10); 
             }
